@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Mi Clan de Apoyo</title>
+    
+    <!-- Importación de la fuente moderna Poppins desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Importación de Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Importación del cliente de Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    
+    <!-- Enlace a nuestra hoja de estilos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Contenedor de Login -->
+    <div id="login-container" class="container">
+        <h2>Iniciar Sesión</h2>
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="btn btn-block">Entrar</button>
+            <p id="login-error" class="alert alert-danger hidden">Usuario o contraseña incorrectos.</p>
+        </form>
+    </div>
+
+    <!-- Contenedor de la Aplicación Principal -->
+    <div id="app-container" class="container hidden">
+        <header>
+            <h1>proyecto junior Díaz <span class="jd-accent">JD</span></h1>
+            <div>
+                <span id="user-info" style="margin-right: 1rem; font-weight: 600;"></span>
+                <button id="logout-btn" class="btn btn-danger">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button id="show-form-btn" class="tab-button active">Registrar Miembros</button>
+            <button id="show-clan-btn" class="tab-button">Ver Mi Clan</button>
+            <button id="show-admin-btn" class="tab-button hidden">Administrador</button>
+        </nav>
+
+        <!-- Sección del Formulario -->
+        <section id="form-section" class="tab-content active">
+            <h2>Registrar Nueva Persona</h2>
+            <form id="supporter-form">
+                <div class="form-group">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="apellido">Apellido</label>
+                    <input type="text" id="apellido" required>
+                </div>
+                <div class="form-group">
+                    <label for="cedula">Cédula (11 dígitos)</label>
+                    <input type="text" id="cedula" inputmode="numeric" pattern="[0-9]{11}" maxlength="11" required>
+                </div>
+                <div class="form-group">
+                    <label for="telefono">Teléfono (10 dígitos)</label>
+                    <input type="tel" id="telefono" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="centro_votacion">Centro de Votación</label>
+                    <input type="text" id="centro_votacion" required>
+                </div>
+                <div class="form-group">
+                    <label for="numero_mesa">Número de Mesa</label>
+                    <input type="text" id="numero_mesa" required>
+                </div>
+                <button type="submit" class="btn btn-block">Agregar a mi Clan</button>
+                <p id="form-success" class="alert alert-success hidden">¡Persona agregada exitosamente!</p>
+                <p id="duplicate-error" class="alert alert-danger hidden"></p>
+            </form>
+        </section>
+
+        <!-- Sección del Clan (Tabla) -->
+        <section id="clan-section" class="tab-content">
+            <h2>Mi Clan Registrado</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Cédula</th>
+                            <th>Teléfono</th>
+                            <th>Centro de Votación</th>
+                            <th>Mesa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clan-tbody"></tbody>
+                </table>
+                <p id="empty-clan-message" class="empty-message hidden">Aún no hay personas registradas en tu clan.</p>
+            </div>
+        </section>
+
+        <!-- Sección de Administrador -->
+        <section id="admin-section" class="tab-content">
+            <h2>Panel de Administrador</h2>
+            
+            <div id="chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+            
+            <h3>Crear Nuevo Usuario</h3>
+            <form id="create-user-form" style="margin-bottom: 2rem;">
+                <div class="form-group">
+                    <label for="new-username">Usuario</label>
+                    <input type="text" id="new-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">Contraseña</label>
+                    <input type="password" id="new-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-role">Nivel de Usuario</label>
+                    <select id="new-role" required>
+                        <option value="secundario">Secundario</option>
+                        <option value="administrador">Administrador</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Crear Usuario</button>
+                <p id="user-create-success" class="alert alert-success hidden">Usuario creado exitosamente.</p>
+                <p id="user-create-error" class="alert alert-danger hidden">Error: El nombre de usuario ya existe.</p>
+            </form>
+
+            <h3>Resumen del Clan</h3>
+            <p>Haz clic en un usuario para ver los detalles.</p>
+            <ul id="admin-summary-list"></ul>
+            <p id="empty-summary-message" class="empty-message hidden">No hay miembros registrados por ningún usuario.</p>
+
+            <div id="admin-details-container" class="hidden">
+                <h3 id="admin-details-title"></h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Cédula</th>
+                                <th>Centro</th>
+                                <th>Mesa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-clan-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <button id="export-btn" class="btn btn-secondary hidden" style="margin-top: 2rem;">Exportar Datos (Columnas)</button>
+        </section>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <!-- Enlace a nuestro archivo de JavaScript al final del body -->
+    <script src="script.js"></script>
+</body>
+</html>
